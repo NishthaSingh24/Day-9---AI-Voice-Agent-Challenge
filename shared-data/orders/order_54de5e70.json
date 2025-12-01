@@ -1,0 +1,22 @@
+{
+  "id": "54de5e70",
+  "status": "CONFIRMED",
+  "buyer": {
+    "name": "Voice Customer"
+  },
+  "line_items": [
+    {
+      "product_id": "serum-001",
+      "product_name": "Glow Vitamin C Serum",
+      "quantity": 1,
+      "unit_amount": 1299,
+      "currency": "INR",
+      "size": null,
+      "total": 1299
+    }
+  ],
+  "total": 1299,
+  "currency": "INR",
+  "created_at": "2025-12-01T11:57:44.222747",
+  "updated_at": "2025-12-01T11:57:44.222768"
+}
