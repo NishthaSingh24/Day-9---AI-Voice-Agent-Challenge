@@ -1,0 +1,31 @@
+{
+  "id": "34a3e320",
+  "status": "CONFIRMED",
+  "buyer": {
+    "name": "Voice Customer"
+  },
+  "line_items": [
+    {
+      "product_id": "serum-001",
+      "product_name": "Glow Vitamin C Serum",
+      "quantity": 1,
+      "unit_amount": 1299,
+      "currency": "INR",
+      "size": "30ml",
+      "total": 1299
+    },
+    {
+      "product_id": "lip-002",
+      "product_name": "Nude Gloss",
+      "quantity": 1,
+      "unit_amount": 599,
+      "currency": "INR",
+      "size": "10ml",
+      "total": 599
+    }
+  ],
+  "total": 1898,
+  "currency": "INR",
+  "created_at": "2025-12-01T17:59:01.758781",
+  "updated_at": "2025-12-01T17:59:01.758793"
+}
