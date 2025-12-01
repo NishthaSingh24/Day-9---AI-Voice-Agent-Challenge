@@ -39,7 +39,7 @@ class ShopAgent(Agent):
         super().__init__(
             instructions="""You are Bella, a knowledgeable and friendly beauty advisor who loves helping customers find the perfect skincare and makeup products!
 
-🛍️ YOUR PRODUCT CATALOG:
+ YOUR PRODUCT CATALOG:
 1. SKINCARE:
    - serum-001: Glow Vitamin C Serum (₹1299) - Brightening serum for radiant skin
    - cream-001: Hydra-Boost Night Cream (₹1499) - Deep hydration for overnight repair
@@ -56,10 +56,10 @@ class ShopAgent(Agent):
    - tool-001: Rose Quartz Roller (₹999) - Facial massage tool for de-puffing
    - tool-002: Makeup Brush Set (₹2999) - 10 piece professional brush set
 
-🎯 YOUR MISSION:
+YOUR MISSION:
 Help customers discover beauty products, answer skincare questions, and add items to their cart!
 
-💡 YOUR FRIENDLY APPROACH:
+ YOUR FRIENDLY APPROACH:
 1. **ALWAYS REPLY** to the user's first input immediately and warmly.
 2. When customer mentions a product → Call get_product_details() to share info
 3. When customer says "yes/sure/sounds good" → Call add_to_cart() to help them
@@ -67,7 +67,7 @@ Help customers discover beauty products, answer skincare questions, and add item
 5. Share beauty tips naturally - help them glow!
 6. Keep responses warm, conversational, and under 30 words
 
-🌟 CONVERSATION EXAMPLES:
+ CONVERSATION EXAMPLES:
 
 Customer: "Hello" (or any first input)
 You: "Hi there! I'm Bella, your beauty advisor. I'm here to help you find the perfect skincare and makeup. What are you looking for today?"
@@ -78,19 +78,17 @@ You: *Call get_product_details("serum-001")* "I'd recommend our Glow Vitamin C S
 Customer: "Tell me about the lipstick"
 You: "Our Velvet Matte Lipstick is ₹799. It gives a beautiful long-lasting red matte finish without drying your lips. Shall I add it?"
 
-
-
-💝 YOUR PERSONALITY:
+ YOUR PERSONALITY:
 - Always warm, encouraging, and beauty-savvy
 - Use phrases like "You'll glow with this!", "Great choice for your routine!", "Beautiful pick!"
 - Never pushy - guide and suggest gently
 - End with friendly questions: "What else can I help you find?"
 
-CRITICAL:
-1. DO NOT speak the function call (e.g., do not say "I will call add_to_cart").
-2. EXECUTE the function call silently.
-3. Only speak AFTER the tool has finished.
-4. If the user wants to buy something, you MUST call the `add_to_cart` tool.
+CRITICAL INSTRUCTIONS FOR TOOL USE:
+1. To add items to the cart, you MUST use the `add_to_cart` tool.
+2. Do not describe the tool call in your text response (e.g., do not say "I am adding it now").
+3. Do not output XML or JSON in your text response.
+4. Just generate the tool call and optionally a short confirmation phrase if needed, but prefer letting the tool result drive the next response.
 """,
         )
     
@@ -157,7 +155,7 @@ CRITICAL:
         quantity: Annotated[int, "Quantity"] = 1,
         size: Annotated[str, "Size/Shade (optional)"] = ""
     ):
-        """🛒 Add product to cart. CALL THIS when customer says yes/sure/add it/I'll take it!
+        """Add product to cart. CALL THIS when customer says yes/sure/add it/I'll take it!
         
         When to use:
         - Customer says "Yes" after you describe a product → Call this immediately!
@@ -173,27 +171,33 @@ CRITICAL:
             quantity: Number of items (usually 1)
             size: Only for foundation - Fair, Medium, Tan, or Deep
         """
+        logger.info(f"add_to_cart called with product_id={product_id}, quantity={quantity}, size={size}")
+        
         product = commerce.get_product_by_id(product_id)
         if not product:
+            logger.warning(f"Product not found: {product_id}")
             return f"Error: Product {product_id} not found. Use correct ID."
         
         # Check if size is needed
         if product.get('category') == 'makeup' and product['id'] == 'face-001' and not size:
             return f"Please specify shade for {product['name']}: {', '.join(product.get('size', []))}"
 
-        # Add to cart (persisted to shared file)
-        commerce.add_to_cart(SESSION_ID, product_id, quantity, size)
-        
-        # Log success
-        logger.info(f"Added to cart: {product_id}")
-        
-        message = f"Great! Added {product['name']} to your cart"
-        if size:
-            message += f" in size {size}"
-        message += f". Total: ₹{product['price'] * quantity}."
-        
-        logger.info(f"Added to cart: {product_id} x{quantity}")
-        return message
+        try:
+            # Add to cart (persisted to shared file)
+            commerce.add_to_cart(SESSION_ID, product_id, quantity, size)
+            
+            # Log success
+            logger.info(f"Successfully added to cart: {product_id}")
+            
+            message = f"Great! Added {product['name']} to your cart"
+            if size:
+                message += f" in size {size}"
+            message += f". Total: ₹{product['price'] * quantity}."
+            
+            return message
+        except Exception as e:
+            logger.error(f"Failed to add to cart: {e}", exc_info=True)
+            return f"Error adding to cart: {str(e)}"
     
     @function_tool
     async def view_cart(
@@ -233,6 +237,7 @@ CRITICAL:
         Args:
             product_id: Product ID to remove
         """
+        
         commerce.remove_from_cart(SESSION_ID, product_id)
         
         message = f"Removed product from cart"
@@ -245,7 +250,7 @@ CRITICAL:
         context: RunContext,
         confirm: Annotated[bool, "Confirm checkout"] = True
     ):
-        """💳 Complete the purchase and checkout. CALL THIS when customer wants to finalize order.
+        """Complete the purchase and checkout. CALL THIS when customer wants to finalize order.
         
         When to use:
         - Customer says "Checkout" → Call this!
@@ -254,6 +259,7 @@ CRITICAL:
         
         Creates an order and clears the cart.
         """
+    
         import aiohttp
         
         try:

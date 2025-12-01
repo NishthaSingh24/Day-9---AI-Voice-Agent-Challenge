@@ -1,0 +1,31 @@
+{
+  "id": "da10b457",
+  "status": "CONFIRMED",
+  "buyer": {
+    "name": "Voice Customer"
+  },
+  "line_items": [
+    {
+      "product_id": "lip-002",
+      "product_name": "Nude Gloss",
+      "quantity": 1,
+      "unit_amount": 599,
+      "currency": "INR",
+      "size": "",
+      "total": 599
+    },
+    {
+      "product_id": "face-001",
+      "product_name": "Dewy Foundation",
+      "quantity": 1,
+      "unit_amount": 1899,
+      "currency": "INR",
+      "size": "Medium",
+      "total": 1899
+    }
+  ],
+  "total": 2498,
+  "currency": "INR",
+  "created_at": "2025-12-01T16:42:04.530646",
+  "updated_at": "2025-12-01T16:42:04.530666"
+}
